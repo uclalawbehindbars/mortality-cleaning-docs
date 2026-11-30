@@ -509,13 +509,26 @@ including identity mappings. Common types are:
 | `map` | `source`, named `map`: explicitly map each nonblank value. |
 | `concat` | `sources`, `separator`: join nonblank inputs in order; all missing yields missing. |
 | `number` | `source`: parse a finite number; integer/year targets require whole numbers. |
-| `date` | `source`, required lubridate `order` (e.g., `mdy`, `ymd`, `dmy_hms`): parse text as a date, discarding any time. Invalid nonblank dates fail. |
+| `date` | `source`, required lubridate `order` (e.g., `mdy`, `ymd`, `dmy_hms`): parse text from one column as a date, discarding any time. Invalid nonblank dates fail. |
+| `concat_date` | Named `sources: {year: ..., month: ..., day: ...}`: assemble a date from three extracted or cleaned fields. Missing components yield a missing date. |
 | `date_from_excel` | `source`, optional `date_only`: parse an Excel serial using the workbook epoch. |
 | `time` | `source`: extract an Excel serial’s fractional time as `HH:MM:SS`, truncating seconds. |
 | `date_year`, `date_month` | `source: '@death_date'`: derive year or English month from a parsed date. |
 | `age` | `sources: ['@birth_date', '@death_date']`, `[birth_year, death_year]`, `[birth_year, '@death_date']`, or `[birth_year, birth_month, '@death_date']`: completed years at death; birth after death fails. Missing month/day in year-only values are interpolated as July 1; missing birth day with a known month is interpolated as the 15th. Year and month sources may be raw columns or `@` cleaned-field references. |
 | `regex` | `source`, `pattern`, `capture`, optional `allow_empty: true`: extract one named or 1-based numbered group; allow an empty capture as `""`. |
 | `race` | `source`, literal `separator`, named `map`: split, trim, map, deduplicate, and order schema race categories. |
+
+For example, separate extracted year, month, and day columns can be
+combined with:
+
+``` yaml
+death_date:
+  type: concat_date
+  sources:
+    year: year
+    month: month
+    day: day
+```
 
 For a reported death and birth date, define separate `date` rules for
 `death_date` and `birth_date`, followed by

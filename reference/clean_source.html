@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dicr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,10 +107,11 @@ Raw <code>source</code>/<code>sources</code> inputs use source column names, cle
 as extracted columns; <code>@field</code> refers to another rule, including one declared
 later. Dependencies are resolved before records are evaluated; each field
 runs once per record. Types include copy, clean_text, regex, constant,
-default, map, concat, number, date, date_from_excel, time, date_year,
-date_month, age, and race. <code>clean_text</code> trims whitespace, removes leading
-and trailing punctuation, converts to uppercase, and maps empty text to
-missing. Date rules use a lubridate order such as <code>mdy</code> or <code>dmy_hms</code>. Excel
+default, map, concat, number, date, concat_date, date_from_excel, time,
+date_year, date_month, age, and race. <code>clean_text</code> trims whitespace,
+removes leading and trailing punctuation, converts to uppercase, and maps
+empty text to missing. <code>date</code> uses a lubridate order such as <code>mdy</code> or
+<code>dmy_hms</code>; <code>concat_date</code> uses named year, month, and day sources. Excel
 serial rules obtain their epoch from the source workbook, never from rule
 configuration. A <code>regex</code> rule extracts a capture (named group or 1-based
 group number) from a raw source or cleaned reference. <code>allow_empty: true</code>

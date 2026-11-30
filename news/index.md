@@ -1,5 +1,9 @@
 # Changelog
 
+## dicr 0.10.0
+
+- Added `concat_date` cleaning rule.
+
 ## dicr 0.9.1
 
 - Adjusted column validation during formatted extraction to align with

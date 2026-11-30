@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dicr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -605,22 +605,29 @@ integer/year targets require whole numbers.</td>
 <td align="left">
 <code>source</code>, required lubridate
 <code>order</code> (e.g., <code>mdy</code>, <code>ymd</code>,
-<code>dmy_hms</code>): parse text as a date, discarding any time.
-Invalid nonblank dates fail.</td>
+<code>dmy_hms</code>): parse text from one column as a date, discarding
+any time. Invalid nonblank dates fail.</td>
 </tr>
 <tr class="odd">
+<td align="left"><code>concat_date</code></td>
+<td align="left">Named
+<code>sources: {year: ..., month: ..., day: ...}</code>: assemble a date
+from three extracted or cleaned fields. Missing components yield a
+missing date.</td>
+</tr>
+<tr class="even">
 <td align="left"><code>date_from_excel</code></td>
 <td align="left">
 <code>source</code>, optional <code>date_only</code>:
 parse an Excel serial using the workbook epoch.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>time</code></td>
 <td align="left">
 <code>source</code>: extract an Excel serial’s
 fractional time as <code>HH:MM:SS</code>, truncating seconds.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">
 <code>date_year</code>, <code>date_month</code>
 </td>
@@ -628,7 +635,7 @@ fractional time as <code>HH:MM:SS</code>, truncating seconds.</td>
 <code>source: '@death_date'</code>: derive year or
 English month from a parsed date.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>age</code></td>
 <td align="left">
 <code>sources: ['@birth_date', '@death_date']</code>,
@@ -640,7 +647,7 @@ are interpolated as July 1; missing birth day with a known month is
 interpolated as the 15th. Year and month sources may be raw columns or
 <code>@</code> cleaned-field references.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>regex</code></td>
 <td align="left">
 <code>source</code>, <code>pattern</code>,
@@ -648,7 +655,7 @@ interpolated as the 15th. Year and month sources may be raw columns or
 one named or 1-based numbered group; allow an empty capture as
 <code>""</code>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>race</code></td>
 <td align="left">
 <code>source</code>, literal <code>separator</code>,
@@ -657,6 +664,14 @@ race categories.</td>
 </tr>
 </tbody>
 </table>
+<p>For example, separate extracted year, month, and day columns can be
+combined with:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">death_date</span><span class="kw">:</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="at">  </span><span class="fu">type</span><span class="kw">:</span><span class="at"> concat_date</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="at">  </span><span class="fu">sources</span><span class="kw">:</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="at">    </span><span class="fu">year</span><span class="kw">:</span><span class="at"> year</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="at">    </span><span class="fu">month</span><span class="kw">:</span><span class="at"> month</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="at">    </span><span class="fu">day</span><span class="kw">:</span><span class="at"> day</span></span></code></pre></div>
 <p>For a reported death and birth date, define separate
 <code>date</code> rules for <code>death_date</code> and
 <code>birth_date</code>, followed by
@@ -678,18 +693,18 @@ fetched path or be supplied as <code>source_file</code> to
 serial, <code>date_from_excel</code> requires
 <code>date_only: true</code> to discard time explicitly; a separate
 <code>time</code> rule can preserve the fraction:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">clean</span><span class="kw">:</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="at">  </span><span class="fu">rules</span><span class="kw">:</span></span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="at">    </span><span class="fu">death_year</span><span class="kw">:</span></span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> date_year</span></span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="at">      </span><span class="fu">source</span><span class="kw">:</span><span class="at"> </span><span class="st">'@death_date'</span></span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="at">    </span><span class="fu">death_date</span><span class="kw">:</span></span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> date_from_excel</span></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="at">      </span><span class="fu">source</span><span class="kw">:</span><span class="at"> serial</span></span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="at">      </span><span class="fu">date_only</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="at">    </span><span class="fu">death_time</span><span class="kw">:</span></span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> time</span></span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="at">      </span><span class="fu">source</span><span class="kw">:</span><span class="at"> serial</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">clean</span><span class="kw">:</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="at">  </span><span class="fu">rules</span><span class="kw">:</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="at">    </span><span class="fu">death_year</span><span class="kw">:</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> date_year</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="at">      </span><span class="fu">source</span><span class="kw">:</span><span class="at"> </span><span class="st">'@death_date'</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="at">    </span><span class="fu">death_date</span><span class="kw">:</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> date_from_excel</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="at">      </span><span class="fu">source</span><span class="kw">:</span><span class="at"> serial</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="at">      </span><span class="fu">date_only</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="at">    </span><span class="fu">death_time</span><span class="kw">:</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> time</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="at">      </span><span class="fu">source</span><span class="kw">:</span><span class="at"> serial</span></span></code></pre></div>
 <p>Use <code>date</code> with a declared <code>format</code> for text;
 no date-format or workbook-epoch guessing is performed. Unsupported
 workbook types such as <code>.xls</code> cannot supply an epoch through
