@@ -1,5 +1,10 @@
 # Changelog
 
+## dicr 0.10.1
+
+- Added check with error message for duplicate fields in
+  datapackage.json schema.
+
 ## dicr 0.10.0
 
 - Added `concat_date` cleaning rule.
