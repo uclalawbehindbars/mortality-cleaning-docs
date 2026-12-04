@@ -1,5 +1,9 @@
 # Changelog
 
+## dicr 0.10.2
+
+- Updated pathways to work on macOS
+
 ## dicr 0.10.1
 
 - Added check with error message for duplicate fields in
